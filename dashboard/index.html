@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+
+<header class="masthead">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="brand-name">Token Radar</span>
+    <span class="brand-tag">pre-token launch board</span>
+  </div>
+  <p class="dateline" id="dateline">
+    Snapshot <b>—</b> · <b>—</b> protocols · <b>—</b> on the watchlist · model <b>radar-2</b>:
+    TVL × category × growth × age, capped at 1.35× TVL
+  </p>
+</header>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow">Board 01 · protocols with no token recorded</p>
+    <h1 id="hero-title">Who launches next, and what it would be worth.</h1>
+    <p class="lede">
+      Every row records no token and no wrapped or staked parent. The model prices each from TVL,
+      seven-day growth and time without a token.
+    </p>
+  </div>
+  <dl class="tiles">
+    <div class="tile">
+      <dt>Rows scored</dt>
+      <dd id="tile-rows">—</dd>
+      <span class="tile-note" id="tile-rows-note">pre-token, no product</span>
+    </div>
+    <div class="tile">
+      <dt>Top implied value</dt>
+      <dd id="tile-top">—</dd>
+      <span class="tile-note" id="tile-top-note">rank 1</span>
+    </div>
+    <div class="tile">
+      <dt>Median age</dt>
+      <dd id="tile-age">—</dd>
+      <span class="tile-note">first listed to snapshot</span>
+    </div>
+    <div class="tile">
+      <dt>Watchlist covered</dt>
+      <dd id="tile-watch">—</dd>
+      <span class="tile-note">DefiLlama's own list</span>
+    </div>
+  </dl>
+</section>
+
+<div class="toolbar" role="search">
+  <label class="search" for="q">
+    <span class="search-mark" aria-hidden="true"></span>
+    <input id="q" type="search" placeholder="Search name, slug, category or chain" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+  </label>
+  <label class="pick">
+    <span>Category</span>
+    <select id="category"><option value="all">All categories</option></select>
+  </label>
+  <label class="pick">
+    <span>Chain</span>
+    <select id="chain"><option value="all">All chains</option></select>
+  </label>
+  <button class="switch" id="watch" type="button" aria-pressed="false">
+    <span class="switch-dot" aria-hidden="true"></span>
+    Watchlist only
+  </button>
+  <p class="count"><b id="count">—</b> of <span id="total">—</span> rows</p>
+</div>
+<div class="chips" id="chips" hidden></div>
+
+<main class="layout" id="board">
+  <section class="panel table-panel" aria-labelledby="table-title">
+    <h2 class="sr-only" id="table-title">Pre-token protocols ranked by implied value</h2>
+    <div class="table-wrap">
+      <table id="table">
+        <colgroup>
+          <col class="c-rank"><col class="c-name"><col class="c-cat"><col class="c-chain">
+          <col class="c-tvl"><col class="c-move"><col class="c-age"><col class="c-implied">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" class="th-rank">#</th>
+            <th scope="col">Protocol</th>
+            <th scope="col">Category</th>
+            <th scope="col">Chains</th>
+            <th scope="col" class="th-num"><button type="button" data-sort="tvl">TVL</button></th>
+            <th scope="col" class="th-num"><button type="button" data-sort="growth">7d</button></th>
+            <th scope="col" class="th-num"><button type="button" data-sort="age">Age</button></th>
+            <th scope="col" class="th-num"><button type="button" data-sort="implied">Implied value</button></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>
+      No protocol matches that filter.
+      <button class="link" type="button" id="clear">Clear the filters</button>
+    </p>
+    <div class="table-foot">
+      <p><i class="wl-dot" aria-hidden="true"></i> on the DefiLlama watchlist · select a row for its
+        model breakdown and farm plan · sorted by <b id="sort-label">implied value, high to low</b></p>
+      <p class="kbd-hint"><kbd>/</kbd> search · <kbd>Esc</kbd> close</p>
+    </div>
+  </section>
+
+  <aside class="rail">
+    <section class="card" aria-labelledby="model-title">
+      <h2 id="model-title">Model <span class="tag" id="model-version">radar-2</span></h2>
+      <p class="formula">implied = TVL × category × growth × age</p>
+      <p class="formula sub">rounded, and capped at 1.35 × TVL</p>
+      <dl class="factors">
+        <div><dt>category</dt><dd>0.15 – 1.20, table below</dd></div>
+        <div><dt>growth</dt><dd>1 + clamp(7d, −30, 60)/100 × 1.5</dd></div>
+        <div><dt>age</dt><dd>1 + 0.35·log10(1 + days/365), max 1.50</dd></div>
+        <div><dt>cap</dt><dd>implied value ≤ 1.35 × TVL</dd></div>
+        <div><dt>tie-break</dt><dd>TVL, then slug</dd></div>
+      </dl>
+      <p class="note">
+        Age runs from <code>listed_at</code> to the snapshot date; an unlisted protocol is scored at
+        365 days.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="aside-title">
+      <h2 id="aside-title">Set aside</h2>
+      <p class="note" id="aside-note">
+        Protocols whose record carries a token, and wrapped, staked or bridged products, are never
+        ranked here: they already have a market value.
+      </p>
+      <button class="link" type="button" id="live-toggle" aria-expanded="false">
+        Show the largest that already trade
+      </button>
+    </section>
+
+    <section class="card" aria-labelledby="mult-title">
+      <h2 id="mult-title">Category multiples</h2>
+      <ul class="multiples" id="multiples"></ul>
+      <p class="note">A null category takes 0.35×. The full table of 26 categories is in lib/model.ts.</p>
+    </section>
+  </aside>
+</main>
+
+<section class="live" id="live" hidden aria-labelledby="live-title">
+  <h2 id="live-title">Already trading <span class="tag" id="live-count">—</span></h2>
+  <p class="note">
+    Market cap is a fact, not a model. These protocols are set aside from the ranking above; the board
+    never mixes the two.
+  </p>
+  <div class="table-wrap">
+    <table id="live-table">
+      <thead>
+        <tr>
+          <th scope="col">Protocol</th><th scope="col">Category</th><th scope="col">Chains</th>
+          <th scope="col" class="th-num">TVL</th><th scope="col" class="th-num">7d</th>
+          <th scope="col" class="th-num">Market cap</th><th scope="col">Ticker</th>
+        </tr>
+      </thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="foot">
+  <p>Built from the sealed DefiLlama protocol snapshot of <b id="foot-date">—</b>. Implied value is the
+    model's claim about a launch that has not happened, not a price, a forecast or advice.</p>
+  <p>One function scores every row; no protocol name is special-cased.</p>
+</footer>
+
+<dialog class="drawer" id="detail" aria-labelledby="detail-title"></dialog>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
